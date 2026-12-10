@@ -34,23 +34,20 @@ A serverless Telegram bot running on **Cloudflare Workers** to organize a **Secr
 4. Create a Cloudflare **API Token** (**My Profile → API Tokens → Create Token**):
    - Use the **"Edit Cloudflare Workers"** template (or a Custom Token with `Account → Workers Scripts: Edit`, `Account → Workers KV Storage: Edit`, `Account → Account Settings: Read`).
 
-### 2. GitHub Secrets (for Auto-Deploy)
+### 2. GitHub Secrets (Auto-Deploy & Worker Secrets)
 
-In your GitHub repository (`Settings → Secrets and variables → Actions → New repository secret`), add:
+In your GitHub repository (`Settings → Secrets and variables → Actions → New repository secret`), add these 4 secrets:
 
 - `CLOUDFLARE_API_TOKEN` → the Cloudflare API token created above
 - `CLOUDFLARE_ACCOUNT_ID` → your Cloudflare Account ID
-
-### 3. Cloudflare Worker Secrets
-
-After the first deploy (or via CLI / Cloudflare dashboard **Workers & Pages → ninja-santa-bot → Settings → Variables and Secrets**), set these secrets on the Worker:
-
 - `TELEGRAM_BOT_TOKEN` → your bot token from `@BotFather`
-- `TELEGRAM_WEBHOOK_SECRET` → a random secret string (e.g. generated with `openssl rand -hex 24`) to authenticate incoming webhook requests from Telegram
+- `TELEGRAM_WEBHOOK_SECRET` → *(recommended)* a random secret string (e.g. generated with `openssl rand -hex 24`) to authenticate incoming webhook requests from Telegram
+
+On every push to `main`, the GitHub Actions workflow deploys the Worker and automatically syncs `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` as encrypted Cloudflare Worker Secrets via `wrangler secret bulk`, so you never have to re-enter them in the Cloudflare dashboard.
 
 > **Security note**: never commit `TELEGRAM_BOT_TOKEN` or `TELEGRAM_WEBHOOK_SECRET` in source code, `wrangler.toml`, or your Git repository.
 
-### 4. `@BotFather` Settings
+### 3. `@BotFather` Settings
 
 Open `@BotFather` on Telegram and configure:
 
@@ -65,7 +62,7 @@ Open `@BotFather` on Telegram and configure:
    help - How it works
    ```
 
-### 5. Register the Telegram Webhook
+### 4. Register the Telegram Webhook
 
 Once deployed to `https://ninja-santa-bot.<your-subdomain>.workers.dev`, register the webhook:
 

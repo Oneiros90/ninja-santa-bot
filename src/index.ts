@@ -14,6 +14,10 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/webhook") {
+      if (!env.TELEGRAM_BOT_TOKEN) {
+        console.error("TELEGRAM_BOT_TOKEN is not configured on this Worker");
+      }
+
       if (env.TELEGRAM_WEBHOOK_SECRET) {
         const receivedSecret = request.headers.get(
           "X-Telegram-Bot-Api-Secret-Token"

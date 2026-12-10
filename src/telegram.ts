@@ -26,6 +26,15 @@ export async function callTelegramApi<T = unknown>(
   });
 
   const data = (await response.json()) as TelegramApiResponse<T>;
+  if (
+    !data.ok &&
+    (!data.description ||
+      !data.description.toLowerCase().includes("message is not modified"))
+  ) {
+    console.error(
+      `Telegram API error (${method}): ${data.error_code ?? ""} ${data.description ?? "unknown"}`
+    );
+  }
   return data;
 }
 

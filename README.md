@@ -9,7 +9,8 @@ A serverless Telegram bot running on **Cloudflare Workers** to organize a **Secr
 ## ✨ Key Features
 
 - **Zero frontend**: everything happens via Telegram messages and inline buttons.
-- **Guided organizer wizard**: configure event language (`IT` / `EN`), title, budget, participant cap, extra notes/rules, and whether the organizer joins the draw.
+- **Multi-language (12 languages, English default)**: supports English, Italian, Spanish, French, German, Portuguese, Dutch, Polish, Russian, Ukrainian, Turkish, and Japanese—with easy switching via `/language` or the **🌍 Language** button.
+- **Guided organizer wizard**: configure event language, title, budget, participant cap, extra notes/rules, and whether the organizer joins the draw.
 - **Inline group sharing** (just like poll bots): share an interactive event card in any group chat, and friends join with one tap on **🎁 Join**.
 - **Guaranteed clique-free draw**: assignments form a single **random Hamiltonian cycle** covering all participants (`A → B → C → ... → A`). With at least 3 participants, self-assignments, mutual pairs (`A ↔ B`), and internal sub-cliques of 3+ people are mathematically impossible.
 - **Total privacy & no permanent database**: temporary event data (only prior to the draw) lives in **Cloudflare KV** and is **automatically wiped** right after sending private matches. Assignments exist only in RAM during the draw and are never persisted to KV.
@@ -59,6 +60,7 @@ Open `@BotFather` on Telegram and configure:
    ```text
    new - Create a new Secret Santa
    events - Manage your open events
+   language - Change bot language
    cancel - Cancel current setup
    help - How it works
    ```

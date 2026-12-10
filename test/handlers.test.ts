@@ -1,120 +1,24 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { isSingleCycleWithoutCliques } from "../src/draw.js";
 import worker from "../src/index.js";
-import { resetCachedBotUsername } from "../src/telegram.js";
-import type { Env, SantaEvent, TelegramUpdate, TelegramUser } from "../src/types.js";
-
-class MockKV {
-  store = new Map<string, string>();
-
-  async get(key: string, type?: string): Promise<unknown> {
-    const raw = this.store.get(key);
-    if (raw === undefined) return null;
-    if (type === "json") return JSON.parse(raw);
-    return raw;
-  }
-
-  async put(key: string, value: string): Promise<void> {
-    this.store.set(key, value);
-  }
-
-  async delete(key: string): Promise<void> {
-    this.store.delete(key);
-  }
-}
-
-interface RecordedApiCall {
-  method: string;
-  payload: Record<string, unknown>;
-}
-
-function makeEnv(kv: MockKV, secret?: string): Env {
-  return {
-    SANTA_KV: kv as unknown as KVNamespace,
-    TELEGRAM_BOT_TOKEN: "123456:TEST_TOKEN",
-    TELEGRAM_WEBHOOK_SECRET: secret,
-  };
-}
-
-function user(id: number, firstName: string, username?: string): TelegramUser {
-  return {
-    id,
-    first_name: firstName,
-    username,
-    language_code: "it",
-  };
-}
-
-let updateSeq = 1;
-
-async function sendUpdate(
-  env: Env,
-  update: Omit<TelegramUpdate, "update_id">,
-  secretHeader?: string
-): Promise<Response> {
-  const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-  };
-  if (secretHeader !== undefined) {
-    headers["X-Telegram-Bot-Api-Secret-Token"] = secretHeader;
-  }
-
-  const req = new Request("https://worker.example/webhook", {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ update_id: updateSeq++, ...update }),
-  });
-
-  return worker.fetch(req, env, {} as ExecutionContext);
-}
+import type { SantaEvent } from "../src/types.js";
+import {
+  createTestHarness,
+  makeEnv,
+  makeUser,
+  type MockKV,
+  type RecordedApiCall,
+  sendUpdate,
+} from "./helpers.js";
 
 describe("Worker HTTP & Bot flow", () => {
   let kv: MockKV;
   let apiCalls: RecordedApiCall[];
-  let nextMessageId: number;
-  let blockedUserIds: Set<number>;
 
   beforeEach(() => {
-    kv = new MockKV();
-    apiCalls = [];
-    nextMessageId = 100;
-    blockedUserIds = new Set();
-    resetCachedBotUsername();
-
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (url: string, init?: RequestInit) => {
-        const method = url.split("/").pop() ?? "";
-        const payload = init?.body
-          ? (JSON.parse(init.body as string) as Record<string, unknown>)
-          : {};
-        apiCalls.push({ method, payload });
-
-        if (method === "getMe") {
-          return Response.json({
-            ok: true,
-            result: { id: 999, is_bot: true, first_name: "NinjaSanta", username: "ninja_santa_test_bot" },
-          });
-        }
-
-        if (method === "sendMessage") {
-          const chatId = Number(payload.chat_id);
-          if (blockedUserIds.has(chatId)) {
-            return Response.json({
-              ok: false,
-              error_code: 403,
-              description: "Forbidden: bot was blocked by the user",
-            });
-          }
-          return Response.json({
-            ok: true,
-            result: { message_id: nextMessageId++ },
-          });
-        }
-
-        return Response.json({ ok: true, result: true });
-      })
-    );
+    const harness = createTestHarness();
+    kv = harness.kv;
+    apiCalls = harness.apiCalls;
   });
 
   it("handles /health and validates webhook secret header", async () => {
@@ -131,35 +35,42 @@ describe("Worker HTTP & Bot flow", () => {
       service: "ninja-santa-bot",
     });
 
-    const badWebhook = await sendUpdate(env, {
-      message: {
-        message_id: 1,
-        chat: { id: 1, type: "private" },
-        from: user(1, "Mario"),
-        text: "/start",
+    const badWebhook = await sendUpdate(
+      env,
+      {
+        message: {
+          message_id: 1,
+          chat: { id: 1, type: "private" },
+          from: makeUser(1, "Mario"),
+          text: "/start",
+        },
       },
-    }, "wrong-secret");
+      "wrong-secret"
+    );
     expect(badWebhook.status).toBe(401);
 
-    const okWebhook = await sendUpdate(env, {
-      message: {
-        message_id: 1,
-        chat: { id: 1, type: "private" },
-        from: user(1, "Mario"),
-        text: "/start",
+    const okWebhook = await sendUpdate(
+      env,
+      {
+        message: {
+          message_id: 1,
+          chat: { id: 1, type: "private" },
+          from: makeUser(1, "Mario"),
+          text: "/start",
+        },
       },
-    }, "super-secret");
+      "super-secret"
+    );
     expect(okWebhook.status).toBe(200);
   });
 
   it("runs complete wizard, inline share, joins, clique-free draw, and wipes KV", async () => {
     const env = makeEnv(kv);
-    const organizer = user(10, "Marco", "marco");
-    const friend1 = user(20, "Luca", "luca");
-    const friend2 = user(30, "Giulia", "giulia");
-    const friend3 = user(40, "Sara", "sara");
+    const organizer = makeUser(10, "Marco", "marco");
+    const friend1 = makeUser(20, "Luca", "luca");
+    const friend2 = makeUser(30, "Giulia", "giulia");
+    const friend3 = makeUser(40, "Sara", "sara");
 
-    // 1. Organizer starts /new wizard
     await sendUpdate(env, {
       message: {
         message_id: 1,
@@ -168,8 +79,6 @@ describe("Worker HTTP & Bot flow", () => {
         text: "/new",
       },
     });
-
-    // Select language IT
     await sendUpdate(env, {
       callback_query: {
         id: "cb1",
@@ -178,8 +87,6 @@ describe("Worker HTTP & Bot flow", () => {
         data: "wiz_lang:it",
       },
     });
-
-    // Enter title
     await sendUpdate(env, {
       message: {
         message_id: 2,
@@ -188,8 +95,6 @@ describe("Worker HTTP & Bot flow", () => {
         text: "Natale Amici 2026",
       },
     });
-
-    // Pick budget €20
     await sendUpdate(env, {
       callback_query: {
         id: "cb2",
@@ -198,8 +103,6 @@ describe("Worker HTTP & Bot flow", () => {
         data: "wiz_budget:€20",
       },
     });
-
-    // Pick max 6 participants
     await sendUpdate(env, {
       callback_query: {
         id: "cb3",
@@ -208,8 +111,6 @@ describe("Worker HTTP & Bot flow", () => {
         data: "wiz_max:6",
       },
     });
-
-    // Enter notes
     await sendUpdate(env, {
       message: {
         message_id: 3,
@@ -218,8 +119,6 @@ describe("Worker HTTP & Bot flow", () => {
         text: "Scambio il 24 sera!",
       },
     });
-
-    // Organizer joins too
     await sendUpdate(env, {
       callback_query: {
         id: "cb4",
@@ -229,7 +128,6 @@ describe("Worker HTTP & Bot flow", () => {
       },
     });
 
-    // Verify event stored in KV
     const orgEvents = (await kv.get(`org_events:${organizer.id}`, "json")) as string[];
     expect(orgEvents).toHaveLength(1);
     const eventId = orgEvents[0];
@@ -241,13 +139,8 @@ describe("Worker HTTP & Bot flow", () => {
     expect(createdEvent.notes).toBe("Scambio il 24 sera!");
     expect(createdEvent.participants.map((p) => p.id)).toEqual([10]);
 
-    // 2. Organizer shares inline card in group
     await sendUpdate(env, {
-      inline_query: {
-        id: "iq1",
-        from: organizer,
-        query: eventId,
-      },
+      inline_query: { id: "iq1", from: organizer, query: eventId },
     });
 
     const inlineReply = apiCalls.find((c) => c.method === "answerInlineQuery");
@@ -261,7 +154,6 @@ describe("Worker HTTP & Bot flow", () => {
       `https://t.me/ninja_santa_test_bot?start=join_${eventId}`
     );
 
-    // Telegram notifies chosen_inline_result with inline_message_id
     await sendUpdate(env, {
       chosen_inline_result: {
         result_id: eventId,
@@ -271,7 +163,6 @@ describe("Worker HTTP & Bot flow", () => {
       },
     });
 
-    // 3. Draw fails when < 3 participants
     apiCalls.length = 0;
     await sendUpdate(env, {
       callback_query: {
@@ -284,7 +175,6 @@ describe("Worker HTTP & Bot flow", () => {
     const earlyAlert = apiCalls.find((c) => c.method === "answerCallbackQuery");
     expect(earlyAlert?.payload.show_alert).toBe(true);
 
-    // 4. Three friends join via deep link; friend1 joins twice (idempotent), friend3 leaves and rejoins
     for (const friend of [friend1, friend1, friend2, friend3]) {
       await sendUpdate(env, {
         message: {
@@ -296,7 +186,6 @@ describe("Worker HTTP & Bot flow", () => {
       });
     }
 
-    // friend3 leaves and rejoins
     await sendUpdate(env, {
       callback_query: {
         id: "cb_leave",
@@ -317,7 +206,6 @@ describe("Worker HTTP & Bot flow", () => {
     const beforeDrawEvent = (await kv.get(`event:${eventId}`, "json")) as SantaEvent;
     expect(beforeDrawEvent.participants.map((p) => p.id)).toEqual([10, 20, 30, 40]);
 
-    // 5. Organizer executes draw
     apiCalls.length = 0;
     await sendUpdate(env, {
       callback_query: {
@@ -328,7 +216,6 @@ describe("Worker HTTP & Bot flow", () => {
       },
     });
 
-    // Check 4 private assignment DMs were sent forming a single 4-cycle
     const dms = apiCalls.filter(
       (c) =>
         c.method === "sendMessage" &&
@@ -353,7 +240,6 @@ describe("Worker HTTP & Bot flow", () => {
 
     expect(isSingleCycleWithoutCliques(assignments)).toBe(true);
 
-    // Inline group card was updated to drawn state
     const inlineEdit = apiCalls.find(
       (c) =>
         c.method === "editMessageText" &&
@@ -362,7 +248,6 @@ describe("Worker HTTP & Bot flow", () => {
     expect(inlineEdit).toBeDefined();
     expect(inlineEdit!.payload.text as string).toContain("Estrazione completata!");
 
-    // All KV data for the event is wiped!
     expect(kv.store.size).toBe(0);
   });
 });

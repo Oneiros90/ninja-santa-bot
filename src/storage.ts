@@ -1,8 +1,10 @@
 import { cryptoRandomInt } from "./draw.js";
-import type { SantaEvent, WizardSession } from "./types.js";
+import { detectLanguage, isSupportedLanguage } from "./i18n.js";
+import type { Language, SantaEvent, TelegramUser, WizardSession } from "./types.js";
 
 export const EVENT_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days safety net
 export const SESSION_TTL_SECONDS = 60 * 60; // 1 hour
+export const USER_LANG_TTL_SECONDS = 60 * 60 * 24 * 365; // 1 year
 
 const ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
 
@@ -16,6 +18,10 @@ export function sessionKey(userId: number): string {
 
 export function organizerEventsKey(userId: number): string {
   return `org_events:${userId}`;
+}
+
+export function userLanguageKey(userId: number): string {
+  return `user_lang:${userId}`;
 }
 
 export function generateEventId(length = 8): string {
@@ -97,4 +103,27 @@ export async function addOrganizerEvent(
       expirationTtl: EVENT_TTL_SECONDS,
     });
   }
+}
+
+export async function getUserLanguage(
+  kv: KVNamespace,
+  user?: Pick<TelegramUser, "id" | "language_code">
+): Promise<Language> {
+  if (user) {
+    const saved = await kv.get(userLanguageKey(user.id));
+    if (saved && isSupportedLanguage(saved)) {
+      return saved;
+    }
+  }
+  return detectLanguage(user?.language_code);
+}
+
+export async function setUserLanguage(
+  kv: KVNamespace,
+  userId: number,
+  lang: Language
+): Promise<void> {
+  await kv.put(userLanguageKey(userId), lang, {
+    expirationTtl: USER_LANG_TTL_SECONDS,
+  });
 }

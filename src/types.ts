@@ -1,4 +1,16 @@
-export type Language = "it" | "en";
+export type Language =
+  | "en"
+  | "it"
+  | "es"
+  | "fr"
+  | "de"
+  | "pt"
+  | "nl"
+  | "pl"
+  | "ru"
+  | "uk"
+  | "tr"
+  | "ja";
 
 export interface Env {
   SANTA_KV: KVNamespace;

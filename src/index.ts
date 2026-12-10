@@ -1,4 +1,4 @@
-import { handleUpdate } from "./handlers.js";
+import { handleUpdate } from "./handlers/index.js";
 import type { Env, TelegramUpdate } from "./types.js";
 
 export default {

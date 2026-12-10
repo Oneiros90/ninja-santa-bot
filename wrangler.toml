@@ -6,4 +6,4 @@ compatibility_date = "2025-01-01"
 # or via CLI (`npx wrangler kv namespace create SANTA_KV`) and paste the ID below.
 [[kv_namespaces]]
 binding = "SANTA_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "5465ed79a0744522bd40ec61f2e5854c"

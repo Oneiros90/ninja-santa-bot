@@ -1,73 +1,77 @@
 # 🎅 Ninja Santa Bot
 
-Bot Telegram serverless su **Cloudflare Workers** per organizzare il **Secret Santa** tra amici direttamente in chat, senza front-end o siti esterni.
+![Ninja Santa Bot](screenshots/image_147def57.jpeg)
 
-## ✨ Funzionalità principali
+A serverless Telegram bot running on **Cloudflare Workers** to organize a **Secret Santa** with friends directly in chat—zero frontend, zero external websites.
 
-- **Zero front-end**: tutto avviene tramite messaggi e pulsanti inline su Telegram.
-- **Wizard guidato per l'organizzatore**: scelta lingua (`IT`/`EN`), titolo, budget, limite partecipanti, note/regole e partecipazione dell'organizzatore.
-- **Condivisione inline nei gruppi** (come i bot dei sondaggi): con un click condividi la scheda nel gruppo e gli amici entrano cliccando su **🎁 Partecipa**.
-- **Algoritmo anti-cricche garantito**: l'estrazione costruisce un unico **ciclo hamiltoniano casuale** che include tutti i partecipanti (`A → B → C → ... → A`). Con almeno 3 partecipanti è matematicamente impossibile avere auto-assegnazioni, coppie reciproche (`A ↔ B`) o sotto-cricche interne da 3+ persone.
-- **Privacy totale & zero DB permanente**: i dati temporanei dell'evento (solo fino all'estrazione) vivono su **Cloudflare KV** e vengono **cancellati automaticamente** subito dopo l'invio dei messaggi privati. Gli abbinamenti esistono solo in RAM durante l'estrazione e non vengono mai salvati su KV.
-- **CI/CD automatico**: ogni push su `main` esegue typecheck, test e deploy su Cloudflare Workers via GitHub Actions.
+👉 Try it on Telegram: **[@NinjaSantaBot](https://t.me/NinjaSantaBot)**
+
+## ✨ Key Features
+
+- **Zero frontend**: everything happens via Telegram messages and inline buttons.
+- **Guided organizer wizard**: configure event language (`IT` / `EN`), title, budget, participant cap, extra notes/rules, and whether the organizer joins the draw.
+- **Inline group sharing** (just like poll bots): share an interactive event card in any group chat, and friends join with one tap on **🎁 Join**.
+- **Guaranteed clique-free draw**: assignments form a single **random Hamiltonian cycle** covering all participants (`A → B → C → ... → A`). With at least 3 participants, self-assignments, mutual pairs (`A ↔ B`), and internal sub-cliques of 3+ people are mathematically impossible.
+- **Total privacy & no permanent database**: temporary event data (only prior to the draw) lives in **Cloudflare KV** and is **automatically wiped** right after sending private matches. Assignments exist only in RAM during the draw and are never persisted to KV.
+- **Automated CI/CD**: every push to `main` runs typechecking, tests, and deploys to Cloudflare Workers via GitHub Actions.
 
 ---
 
-## 🛠️ Configurazione iniziale (una tantum)
+## 🛠️ Initial Setup (One-Time)
 
 ### 1. Cloudflare: KV Namespace + API Token + Account ID
 
-1. Accedi a [dash.cloudflare.com](https://dash.cloudflare.com) e copia il tuo **Account ID** (nella barra laterale destra della dashboard Workers & Pages, oppure dall'URL).
-2. Crea un **KV Namespace**:
-   - Da dashboard: **Storage & Databases → Workers KV → Create a namespace** → chiamalo `SANTA_KV` e copia il suo **ID**.
-   - Oppure da terminale locale:
+1. Log in to [dash.cloudflare.com](https://dash.cloudflare.com) and copy your **Account ID** (from the right sidebar under *Workers & Pages* or the URL).
+2. Create a **KV Namespace**:
+   - From the dashboard: **Storage & Databases → Workers KV → Create a namespace** → name it `SANTA_KV` and copy its **ID**.
+   - Or via local CLI:
      ```bash
      npx wrangler login
      npx wrangler kv namespace create SANTA_KV
      ```
-3. Apri [wrangler.toml](wrangler.toml) e sostituisci `REPLACE_WITH_KV_NAMESPACE_ID` con l'ID del namespace KV appena creato.
-4. Crea un **API Token** su Cloudflare (**My Profile → API Tokens → Create Token**):
-   - Usa il template **"Edit Cloudflare Workers"** (oppure Custom Token con permessi `Account → Workers Scripts: Edit`, `Account → Workers KV Storage: Edit`, `Account → Account Settings: Read`).
+3. Open [wrangler.toml](wrangler.toml) and replace the KV namespace `id` with the ID of the namespace you created.
+4. Create a Cloudflare **API Token** (**My Profile → API Tokens → Create Token**):
+   - Use the **"Edit Cloudflare Workers"** template (or a Custom Token with `Account → Workers Scripts: Edit`, `Account → Workers KV Storage: Edit`, `Account → Account Settings: Read`).
 
-### 2. Segreti su GitHub (per il deploy automatico)
+### 2. GitHub Secrets (for Auto-Deploy)
 
-Nel repository GitHub (`Settings → Secrets and variables → Actions → New repository secret`), aggiungi:
+In your GitHub repository (`Settings → Secrets and variables → Actions → New repository secret`), add:
 
-- `CLOUDFLARE_API_TOKEN` → il token API Cloudflare creato sopra
-- `CLOUDFLARE_ACCOUNT_ID` → il tuo Account ID Cloudflare
+- `CLOUDFLARE_API_TOKEN` → the Cloudflare API token created above
+- `CLOUDFLARE_ACCOUNT_ID` → your Cloudflare Account ID
 
-### 3. Segreti del Worker su Cloudflare
+### 3. Cloudflare Worker Secrets
 
-Dopo il primo deploy (o via CLI / dashboard Cloudflare **Workers & Pages → ninja-santa-bot → Settings → Variables and Secrets**), imposta questi segreti sul Worker:
+After the first deploy (or via CLI / Cloudflare dashboard **Workers & Pages → ninja-santa-bot → Settings → Variables and Secrets**), set these secrets on the Worker:
 
-- `TELEGRAM_BOT_TOKEN` → il token del bot ottenuto da `@BotFather`
-- `TELEGRAM_WEBHOOK_SECRET` → una stringa casuale segreta (es. generata con `openssl rand -hex 24`) per autenticare le chiamate webhook da Telegram
+- `TELEGRAM_BOT_TOKEN` → your bot token from `@BotFather`
+- `TELEGRAM_WEBHOOK_SECRET` → a random secret string (e.g. generated with `openssl rand -hex 24`) to authenticate incoming webhook requests from Telegram
 
-> **Nota di sicurezza**: non inserire mai `TELEGRAM_BOT_TOKEN` o `TELEGRAM_WEBHOOK_SECRET` nel codice, in `wrangler.toml` o nel repository Git.
+> **Security note**: never commit `TELEGRAM_BOT_TOKEN` or `TELEGRAM_WEBHOOK_SECRET` in source code, `wrangler.toml`, or your Git repository.
 
-### 4. Impostazioni su `@BotFather`
+### 4. `@BotFather` Settings
 
-Apri `@BotFather` su Telegram e configura:
+Open `@BotFather` on Telegram and configure:
 
-1. `/setinline` → seleziona il bot → abilita inline mode (es. placeholder `Cerca un tuo Secret Santa...`)
-2. `/setinlinefeedback` → seleziona il bot → imposta **`100%`** (serve affinché il bot possa aggiornare la scheda nel gruppo quando entrano nuovi partecipanti o termina l'estrazione)
-3. *(Opzionale)* `/setcommands`:
+1. `/setinline` → select your bot → enable inline mode (e.g. placeholder `Search your Secret Santa...`)
+2. `/setinlinefeedback` → select your bot → set to **`100%`** (required so the bot receives `inline_message_id` and can live-update the group card when participants join or when the draw finishes)
+3. *(Optional)* `/setcommands`:
    ```text
-   new - Crea un nuovo Secret Santa
-   events - Gestisci i tuoi eventi aperti
-   cancel - Annulla la creazione in corso
-   help - Come funziona
+   new - Create a new Secret Santa
+   events - Manage your open events
+   cancel - Cancel current setup
+   help - How it works
    ```
 
-### 5. Registrazione del Webhook Telegram
+### 5. Register the Telegram Webhook
 
-Una volta effettuato il deploy su `https://ninja-santa-bot.<tuo-subdomain>.workers.dev`, registra il webhook:
+Once deployed to `https://ninja-santa-bot.<your-subdomain>.workers.dev`, register the webhook:
 
 **PowerShell:**
 ```powershell
 $token = "<TELEGRAM_BOT_TOKEN>"
 $secret = "<TELEGRAM_WEBHOOK_SECRET>"
-$workerUrl = "https://ninja-santa-bot.<tuo-subdomain>.workers.dev/webhook"
+$workerUrl = "https://ninja-santa-bot.<your-subdomain>.workers.dev/webhook"
 
 Invoke-RestMethod -Method Post -Uri "https://api.telegram.org/bot$token/setWebhook" -ContentType "application/json" -Body (@{
   url = $workerUrl
@@ -81,17 +85,17 @@ Invoke-RestMethod -Method Post -Uri "https://api.telegram.org/bot$token/setWebho
 curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
   -H "Content-Type: application/json" \
   -d '{
-    "url": "https://ninja-santa-bot.<tuo-subdomain>.workers.dev/webhook",
+    "url": "https://ninja-santa-bot.<your-subdomain>.workers.dev/webhook",
     "secret_token": "<TELEGRAM_WEBHOOK_SECRET>",
     "allowed_updates": ["message", "callback_query", "inline_query", "chosen_inline_result"]
   }'
 ```
 
-Puoi verificare lo stato del Worker aprendo `https://ninja-santa-bot.<tuo-subdomain>.workers.dev/health`.
+You can verify the Worker is live by visiting `https://ninja-santa-bot.<your-subdomain>.workers.dev/health`.
 
 ---
 
-## 🧪 Sviluppo locale e test
+## 🧪 Local Development & Testing
 
 ```bash
 npm install

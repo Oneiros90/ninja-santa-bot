@@ -1,0 +1,9 @@
+name = "ninja-santa-bot"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Create a KV namespace in Cloudflare Dashboard (Storage & Databases -> KV)
+# or via CLI (`npx wrangler kv namespace create SANTA_KV`) and paste the ID below.
+[[kv_namespaces]]
+binding = "SANTA_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"

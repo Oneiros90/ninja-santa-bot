@@ -90,6 +90,9 @@ describe("i18n localization", () => {
         expect(out).not.toMatch(/\{\{\w+\}\}/);
       }
 
+      const allText = Object.values(LOCALES[lang]).join(" ");
+      expect(allText).not.toMatch(/cricc|\bcliques?\b|panelinh|kliek|A↔B|Grüppchen|круж|замкнен|小グループ|相互ペア/i);
+
       expect(s.panelHeader(ev)).toContain("Holiday Exchange");
       expect(s.privateAssignment(ev, sampleParticipants[1])).toContain("Bob Smith");
       expect(s.drawSuccessSummary(ev.title, 3, [])).toContain("3/3");

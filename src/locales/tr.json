@@ -1,6 +1,6 @@
 {
-  "welcomeText": "🎅 <b>Ninja Santa Bot'a Hoş Geldiniz!</b>\n\nArkadaşlarınızla doğrudan Telegram üzerinden Yılbaşı Çekilişi (Secret Santa) düzenleyin:\n1️⃣ Etkinlik oluşturun (bütçe, katılımcı sınırı, notlar)\n2️⃣ Kartı grubunuzda paylaşın (tıpkı bir anket gibi!)\n3️⃣ Arkadaşlarınız <b>Katıl</b> düğmesine dokunsun\n4️⃣ Çekilişi başlatın: herkes eşleşmesini özel mesajla alsın\n\n🛡️ <b>Klik yok garantisi:</b> çekiliş tek bir kapalı döngü oluşturur (karşılıklı A↔B eşleşmesi veya 3+ kişilik alt gruplar oluşmaz).\n🧹 <b>Tam gizlilik:</b> çekiliş biter bitmez tüm etkinlik verileri otomatik olarak silinir.",
-  "helpText": "ℹ️ <b>Kullanılabilir komutlar</b>\n\n• /new — Yeni Secret Santa oluştur\n• /events — Açık etkinliklerini yönet\n• /language — Bot dilini değiştir\n• /cancel — Kurulumu iptal et\n• /help — Bu mesajı göster\n\n💡 <i>Not: Her katılımcının eşleşmesini alabilmesi için «Katıl»a dokunup botla özel sohbette Başlat'a basması gerekir.</i>",
+  "welcomeText": "🎅 <b>Ninja Santa Bot'a Hoş Geldiniz!</b>\n\nArkadaşlarınızla doğrudan Telegram üzerinden Secret Santa düzenleyin:\n1️⃣ Etkinlik oluşturun (bütçe, katılımcı sınırı, notlar)\n2️⃣ Kartı grubunuzda paylaşın\n3️⃣ Arkadaşlarınız <b>Katıl</b> düğmesine dokunsun\n4️⃣ Çekilişi başlatın: herkes eşleşmesini özel mesajla alsın\n\n🧹 <b>Tam gizlilik:</b> çekiliş biter bitmez tüm etkinlik verileri otomatik olarak silinir.",
+  "helpText": "ℹ️ <b>Kullanılabilir komutlar</b>\n\n• /new — Yeni Secret Santa oluştur\n• /events — Açık etkinliklerini yönet\n• /language — Bot dilini değiştir\n• /cancel — Kurulumu iptal et\n• /help — Bu mesajı göster\n\n💡 <i>Not: Botla daha önce hiç konuşmamış bir kişi «Katıl»a bastığında özel mesaj alabilmesi için bir kez Başlat'a dokunması istenir.</i>",
   "groupStartRedirect": "🎅 Secret Santa düzenlemek için lütfen bana özel mesajdan yazın!",
   "btnNewEvent": "🎄 Yeni Secret Santa",
   "btnMyEvents": "📋 Etkinliklerim",
@@ -14,7 +14,7 @@
   "wizardBudgetPrompt": "💶 Hediye bütçesi nedir?\n\nBir seçenek seçin veya özel bir tutar yazın:",
   "btnNoBudget": "🎁 Sınır yok",
   "budgetNoLimitLabel": "Sınır yok",
-  "wizardMaxPrompt": "👥 En fazla kaç katılımcı olabilir?\n\n<i>Karşılıklı eşleşmeleri ve klikleri önlemek için en az 3 kişi gerekir.</i>\nBir seçenek seçin veya sayı yazın:",
+  "wizardMaxPrompt": "👥 En fazla kaç katılımcı olabilir?\n\n<i>En az 3 kişi gerekir.</i>\nBir seçenek seçin veya sayı yazın:",
   "btnUnlimited": "♾️ Sınırsız",
   "unlimitedLabel": "sınırsız",
   "invalidMaxError": "⚠️ Lütfen 3 veya daha büyük bir tam sayı girin ya da bir düğmeye basın.",
@@ -49,9 +49,9 @@
   "labelNoParticipants": "Henüz katılımcı yok.",
   "labelJoined": "Katılanlar",
   "panelFooter": "Bu etkinliği Telegram grubunuzda paylaşın. En az 3 kişi katıldığında «Çekilişi başlat!» düğmesine basın.",
-  "groupCardFooter": "Katılmak için aşağıdaki «Katıl»a basın ve botla özel sohbette Başlat'a dokunun!",
-  "drawConfirmTitle": "🎲 <b>Çekilişi onaylıyor musunuz?</b>\n\nMevcut katılımcı: <b>{{count}}</b>.\nHer katılımcı eşleşmesini özel mesajla alacak (karşılıklı çift yok, klik yok).\nGönderimden hemen sonra tüm etkinlik verileri kalıcı olarak silinecek.",
-  "drawNeedMin3": "⚠️ Karşılıklı çiftleri ve klikleri önlemek için en az <b>3 katılımcı</b> gereklidir (şu an: {{count}}).",
+  "groupCardFooter": "Katılmak için aşağıdaki «Katıl» düğmesine dokunun!",
+  "drawConfirmTitle": "🎲 <b>Çekilişi onaylıyor musunuz?</b>\n\nMevcut katılımcı: <b>{{count}}</b>.\nHer katılımcı eşleşmesini özel mesajla alacak.\nGönderimden hemen sonra tüm etkinlik verileri kalıcı olarak silinecek.",
+  "drawNeedMin3": "⚠️ Çekiliş için en az <b>3 katılımcı</b> gereklidir (şu an: {{count}}).",
   "drawAlreadyInProgress": "⏳ Çekiliş zaten devam ediyor...",
   "cancelConfirmText": "🗑️ Bu Secret Santa'yı iptal edip kalıcı olarak silmek istediğinize emin misiniz?",
   "eventCancelledText": "🗑️ <b>{{title}}</b> etkinliği iptal edildi ve tüm veriler silindi.",
@@ -70,5 +70,7 @@
   "drawSuccessSummary": "✅ <b>«{{title}}» için çekiliş tamamlandı!</b>\n\n📩 İletilen özel mesaj: <b>{{delivered}}/{{total}}</b>\n🧹 Tüm etkinlik verileri silindi.{{failedWarning}}",
   "drawFailedWarning": "\n\n⚠️ <b>Uyarı:</b> şu kişilere DM gönderilemedi: {{failedNames}} (botu engellemiş olabilirler).",
   "panelUpdatedToast": "Liste yenilendi!",
-  "cardUpdatedToast": "Kart yenilendi!"
+  "cardUpdatedToast": "Kart yenilendi!",
+  "joinedToast": "🎉 Katıldınız!",
+  "alreadyJoinedToast": "✅ Zaten katıldınız!"
 }

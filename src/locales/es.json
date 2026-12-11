@@ -1,6 +1,6 @@
 {
-  "welcomeText": "🎅 <b>¡Bienvenido a Ninja Santa Bot!</b>\n\nOrganiza un Amigo Invisible con tus amigos directamente en Telegram, sin páginas externas:\n1️⃣ Crea el evento (presupuesto, límite de participantes y notas)\n2️⃣ Comparte la tarjeta en tu grupo (¡como una encuesta!)\n3️⃣ Tus amigos pulsan <b>Unirme</b> para participar\n4️⃣ Realiza el sorteo: cada uno recibe su asignación por privado\n\n🛡️ <b>Cero grupitos garantizado:</b> el sorteo forma un único ciclo cerrado (sin parejas mutuas A↔B ni mini-círculos de 3+).\n🧹 <b>Privacidad total:</b> al terminar el sorteo, todos los datos del evento se borran automáticamente.",
-  "helpText": "ℹ️ <b>Comandos disponibles</b>\n\n• /new — Crear un nuevo Amigo Invisible\n• /events — Gestionar tus eventos abiertos\n• /language — Cambiar el idioma del bot\n• /cancel — Cancelar la configuración actual\n• /help — Mostrar este mensaje\n\n💡 <i>Nota: cada participante debe pulsar «Unirme» y tocar Iniciar en el chat privado con el bot para poder recibir su mensaje.</i>",
+  "welcomeText": "🎅 <b>¡Bienvenido a Ninja Santa Bot!</b>\n\nOrganiza un Amigo Invisible con tus amigos directamente en Telegram:\n1️⃣ Crea el evento (presupuesto, límite de participantes y notas)\n2️⃣ Comparte la tarjeta en tu grupo\n3️⃣ Tus amigos pulsan <b>Unirme</b> para participar\n4️⃣ Realiza el sorteo: cada uno recibe su asignación por privado\n\n🧹 <b>Privacidad total:</b> al terminar el sorteo, todos los datos del evento se borran automáticamente.",
+  "helpText": "ℹ️ <b>Comandos disponibles</b>\n\n• /new — Crear un nuevo Amigo Invisible\n• /events — Gestionar tus eventos abiertos\n• /language — Cambiar el idioma del bot\n• /cancel — Cancelar la configuración actual\n• /help — Mostrar este mensaje\n\n💡 <i>Nota: si alguien nunca ha hablado con el bot, al pulsar «Unirme» se le pedirá tocar Iniciar una vez para poder enviarle su resultado por privado.</i>",
   "groupStartRedirect": "🎅 ¡Escríbeme por chat privado para organizar o gestionar un Amigo Invisible!",
   "btnNewEvent": "🎄 Nuevo Amigo Invisible",
   "btnMyEvents": "📋 Mis eventos",
@@ -14,7 +14,7 @@
   "wizardBudgetPrompt": "💶 ¿Cuál es el presupuesto para el regalo?\n\nElige una opción o escribe una cantidad:",
   "btnNoBudget": "🎁 Sin límite",
   "budgetNoLimitLabel": "Sin límite",
-  "wizardMaxPrompt": "👥 ¿Número máximo de participantes?\n\n<i>Se necesitan al menos 3 personas para evitar parejas mutuas o grupitos.</i>\nElige o escribe un número:",
+  "wizardMaxPrompt": "👥 ¿Número máximo de participantes?\n\n<i>Se necesitan al menos 3 personas.</i>\nElige o escribe un número:",
   "btnUnlimited": "♾️ Ilimitados",
   "unlimitedLabel": "Ilimitados",
   "invalidMaxError": "⚠️ Escribe un número entero mayor o igual que 3, o pulsa un botón.",
@@ -49,9 +49,9 @@
   "labelNoParticipants": "Aún no hay participantes.",
   "labelJoined": "Inscritos",
   "panelFooter": "Comparte este evento en tu grupo de Telegram. Cuando haya al menos 3 personas, pulsa «¡Sortear nombres!».",
-  "groupCardFooter": "¡Pulsa «Unirme» abajo y luego Iniciar en el chat privado con el bot para entrar al sorteo!",
-  "drawConfirmTitle": "🎲 <b>¿Confirmar el sorteo?</b>\n\nParticipantes actuales: <b>{{count}}</b>.\nCada participante recibirá su asignación por privado (cero parejas mutuas y cero grupitos).\nJusto después de enviar los mensajes, todos los datos del evento se borrarán.",
-  "drawNeedMin3": "⚠️ Se necesitan al menos <b>3 participantes</b> para evitar parejas mutuas y grupitos (actuales: {{count}}).",
+  "groupCardFooter": "¡Pulsa «Unirme» abajo para entrar al sorteo!",
+  "drawConfirmTitle": "🎲 <b>¿Confirmar el sorteo?</b>\n\nParticipantes actuales: <b>{{count}}</b>.\nCada participante recibirá su asignación por privado.\nJusto después de enviar los mensajes, todos los datos del evento se borrarán.",
+  "drawNeedMin3": "⚠️ Se necesitan al menos <b>3 participantes</b> para hacer el sorteo (actuales: {{count}}).",
   "drawAlreadyInProgress": "⏳ Sorteo ya en curso...",
   "cancelConfirmText": "🗑️ ¿Seguro que quieres cancelar y eliminar este Amigo Invisible para siempre?",
   "eventCancelledText": "🗑️ El evento <b>{{title}}</b> ha sido cancelado y todos los datos eliminados.",
@@ -70,5 +70,7 @@
   "drawSuccessSummary": "✅ <b>¡Sorteo completado para «{{title}}»!</b>\n\n📩 Mensajes enviados: <b>{{delivered}}/{{total}}</b>\n🧹 Todos los datos del evento han sido eliminados.{{failedWarning}}",
   "drawFailedWarning": "\n\n⚠️ <b>Aviso:</b> no se pudo enviar privado a: {{failedNames}} (probablemente bloquearon el bot).",
   "panelUpdatedToast": "¡Lista actualizada!",
-  "cardUpdatedToast": "¡Tarjeta actualizada!"
+  "cardUpdatedToast": "¡Tarjeta actualizada!",
+  "joinedToast": "🎉 ¡Ya estás dentro!",
+  "alreadyJoinedToast": "✅ ¡Ya estás inscrito!"
 }

@@ -1,6 +1,12 @@
 import { cryptoRandomInt } from "./draw.js";
 import { detectLanguage, isSupportedLanguage } from "./i18n.js";
-import type { Language, SantaEvent, TelegramUser, WizardSession } from "./types.js";
+import type {
+  Language,
+  Participant,
+  SantaEvent,
+  TelegramUser,
+  WizardSession,
+} from "./types.js";
 
 export const EVENT_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days safety net
 export const SESSION_TTL_SECONDS = 60 * 60; // 1 hour
@@ -10,6 +16,22 @@ const ID_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
 
 export function eventKey(eventId: string): string {
   return `event:${eventId}`;
+}
+
+export function participantPrefix(eventId: string): string {
+  return `p:${eventId}:`;
+}
+
+export function participantKey(eventId: string, userId: number): string {
+  return `p:${eventId}:${userId}`;
+}
+
+export function cardPrefix(eventId: string): string {
+  return `card:${eventId}:`;
+}
+
+export function cardKey(eventId: string, inlineMessageId: string): string {
+  return `card:${eventId}:${inlineMessageId}`;
 }
 
 export function sessionKey(userId: number): string {
@@ -32,15 +54,128 @@ export function generateEventId(length = 8): string {
   return result;
 }
 
+async function listAllKeys<M = unknown>(
+  kv: KVNamespace,
+  prefix: string
+): Promise<Array<{ name: string; metadata?: M }>> {
+  const keys: Array<{ name: string; metadata?: M }> = [];
+  let cursor: string | undefined;
+
+  while (true) {
+    const res = await kv.list<M>({ prefix, ...(cursor ? { cursor } : {}) });
+    for (const key of res.keys) {
+      keys.push({ name: key.name, metadata: key.metadata });
+    }
+    if (res.list_complete) break;
+    cursor = res.cursor;
+  }
+
+  return keys;
+}
+
+export interface GetEventOptions {
+  ensureParticipant?: Participant;
+  excludeParticipantId?: number;
+  ensureInlineMessageId?: string;
+}
+
 export async function getEvent(
   kv: KVNamespace,
-  eventId: string
+  eventId: string,
+  opts?: GetEventOptions
 ): Promise<SantaEvent | null> {
-  return kv.get<SantaEvent>(eventKey(eventId), "json");
+  const [raw, participantKeys, cardKeys] = await Promise.all([
+    kv.get<SantaEvent>(eventKey(eventId), "json"),
+    listAllKeys<Participant>(kv, participantPrefix(eventId)),
+    listAllKeys(kv, cardPrefix(eventId)),
+  ]);
+
+  if (!raw) return null;
+
+  const participantMap = new Map<number, Participant>();
+  if (Array.isArray(raw.participants)) {
+    for (const p of raw.participants) {
+      participantMap.set(p.id, p);
+    }
+  }
+  for (const entry of participantKeys) {
+    if (entry.metadata) {
+      participantMap.set(entry.metadata.id, entry.metadata);
+    }
+  }
+  if (opts?.ensureParticipant) {
+    const p = opts.ensureParticipant;
+    if (!participantMap.has(p.id)) {
+      participantMap.set(p.id, { ...p, joinedAt: p.joinedAt ?? Date.now() });
+    }
+  }
+  if (opts?.excludeParticipantId !== undefined) {
+    participantMap.delete(opts.excludeParticipantId);
+  }
+
+  const participants = Array.from(participantMap.values()).sort(
+    (a, b) => (a.joinedAt ?? 0) - (b.joinedAt ?? 0) || a.id - b.id
+  );
+
+  const cardSet = new Set<string>(
+    Array.isArray(raw.inlineMessageIds) ? raw.inlineMessageIds : []
+  );
+  const cPrefix = cardPrefix(eventId);
+  for (const entry of cardKeys) {
+    cardSet.add(entry.name.slice(cPrefix.length));
+  }
+  if (opts?.ensureInlineMessageId) {
+    cardSet.add(opts.ensureInlineMessageId);
+  }
+
+  return {
+    ...raw,
+    participants,
+    inlineMessageIds: Array.from(cardSet),
+  };
 }
 
 export async function saveEvent(kv: KVNamespace, event: SantaEvent): Promise<void> {
-  await kv.put(eventKey(event.id), JSON.stringify(event), {
+  const metadataOnly: SantaEvent = {
+    ...event,
+    participants: [],
+    inlineMessageIds: [],
+  };
+  await kv.put(eventKey(event.id), JSON.stringify(metadataOnly), {
+    expirationTtl: EVENT_TTL_SECONDS,
+  });
+}
+
+export async function addParticipant(
+  kv: KVNamespace,
+  eventId: string,
+  participant: Participant
+): Promise<Participant> {
+  const stored: Participant = {
+    ...participant,
+    joinedAt: participant.joinedAt ?? Date.now(),
+  };
+  await kv.put(participantKey(eventId, stored.id), "1", {
+    expirationTtl: EVENT_TTL_SECONDS,
+    metadata: stored,
+  });
+  return stored;
+}
+
+export async function removeParticipant(
+  kv: KVNamespace,
+  eventId: string,
+  userId: number
+): Promise<void> {
+  await kv.delete(participantKey(eventId, userId));
+}
+
+export async function addInlineMessageId(
+  kv: KVNamespace,
+  eventId: string,
+  inlineMessageId: string
+): Promise<void> {
+  await kv.put(cardKey(eventId, inlineMessageId), "1", {
     expirationTtl: EVENT_TTL_SECONDS,
   });
 }
@@ -49,7 +184,16 @@ export async function deleteEvent(
   kv: KVNamespace,
   event: Pick<SantaEvent, "id" | "organizerId">
 ): Promise<void> {
-  await kv.delete(eventKey(event.id));
+  const [pKeys, cKeys] = await Promise.all([
+    listAllKeys(kv, participantPrefix(event.id)),
+    listAllKeys(kv, cardPrefix(event.id)),
+  ]);
+
+  await Promise.all([
+    kv.delete(eventKey(event.id)),
+    ...pKeys.map((k) => kv.delete(k.name)),
+    ...cKeys.map((k) => kv.delete(k.name)),
+  ]);
 
   const existingIds = await getOrganizerEventIds(kv, event.organizerId);
   const remaining = existingIds.filter((id) => id !== event.id);

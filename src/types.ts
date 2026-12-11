@@ -24,6 +24,7 @@ export interface Participant {
   firstName: string;
   lastName?: string;
   username?: string;
+  joinedAt?: number;
 }
 
 export interface SantaEvent {

@@ -1,6 +1,6 @@
 {
-  "welcomeText": "🎅 <b>Willkommen beim Ninja Santa Bot!</b>\n\nOrganisiere ein Wichteln mit Freunden direkt auf Telegram – ganz ohne externe Websites:\n1️⃣ Erstelle ein Event (Budget, Teilnehmerlimit, Notizen)\n2️⃣ Teile die Karte in deiner Gruppe (genau wie eine Umfrage!)\n3️⃣ Freunde tippen auf <b>Mitmachen</b>\n4️⃣ Starte die Auslosung: Jeder erhält seinen Wichtel per Privatnachricht\n\n🛡️ <b>Garantiert ohne Grüppchen:</b> Die Auslosung bildet einen einzigen geschlossenen Kreis (keine gegenseitigen Paare A↔B, keine 3er-Cliquen).\n🧹 <b>Voller Datenschutz:</b> Direkt nach der Auslosung werden alle Event-Daten automatisch gelöscht.",
-  "helpText": "ℹ️ <b>Verfügbare Befehle</b>\n\n• /new — Neues Wichteln erstellen\n• /events — Offene Events verwalten\n• /language — Sprache ändern\n• /cancel — Einrichtung abbrechen\n• /help — Diese Hilfe anzeigen\n\n💡 <i>Hinweis: Jeder Teilnehmer muss auf «Mitmachen» tippen und im privaten Chat mit dem Bot auf Start drücken.</i>",
+  "welcomeText": "🎅 <b>Willkommen beim Ninja Santa Bot!</b>\n\nOrganisiere ein Wichteln mit Freunden direkt auf Telegram:\n1️⃣ Erstelle ein Event (Budget, Teilnehmerlimit, Notizen)\n2️⃣ Teile die Karte in deiner Gruppe\n3️⃣ Freunde tippen auf <b>Mitmachen</b>\n4️⃣ Starte die Auslosung: Jeder erhält seinen Wichtel per Privatnachricht\n\n🧹 <b>Voller Datenschutz:</b> Direkt nach der Auslosung werden alle Event-Daten automatisch gelöscht.",
+  "helpText": "ℹ️ <b>Verfügbare Befehle</b>\n\n• /new — Neues Wichteln erstellen\n• /events — Offene Events verwalten\n• /language — Sprache ändern\n• /cancel — Einrichtung abbrechen\n• /help — Diese Hilfe anzeigen\n\n💡 <i>Hinweis: Wer dem Bot noch nie geschrieben hat, wird beim Tippen auf «Mitmachen» einmalig gebeten, auf Start zu drücken.</i>",
   "groupStartRedirect": "🎅 Schreibe mir im privaten Chat, um ein Wichteln zu organisieren!",
   "btnNewEvent": "🎄 Neues Wichteln",
   "btnMyEvents": "📋 Meine Events",
@@ -14,7 +14,7 @@
   "wizardBudgetPrompt": "💶 Wie hoch ist das Geschenk-Budget?\n\nWähle eine Option oder gib einen Betrag ein:",
   "btnNoBudget": "🎁 Kein Limit",
   "budgetNoLimitLabel": "Kein Limit",
-  "wizardMaxPrompt": "👥 Maximale Teilnehmerzahl?\n\n<i>Mindestens 3 Personen sind nötig, um Paare und Cliquen auszuschließen.</i>\nWähle eine Option oder gib eine Zahl ein:",
+  "wizardMaxPrompt": "👥 Maximale Teilnehmerzahl?\n\n<i>Mindestens 3 Personen sind nötig.</i>\nWähle eine Option oder gib eine Zahl ein:",
   "btnUnlimited": "♾️ Unbegrenzt",
   "unlimitedLabel": "Unbegrenzt",
   "invalidMaxError": "⚠️ Bitte gib eine ganze Zahl >= 3 ein oder wähle einen Button.",
@@ -49,9 +49,9 @@
   "labelNoParticipants": "Noch keine Teilnehmer angemeldet.",
   "labelJoined": "Angemeldet",
   "panelFooter": "Teile dieses Event in deiner Telegram-Gruppe. Sobald mindestens 3 Personen dabei sind, tippe auf «Namen auslosen!».",
-  "groupCardFooter": "Tippe unten auf «Mitmachen» und dann im privaten Chat mit dem Bot auf Start!",
-  "drawConfirmTitle": "🎲 <b>Auslosung bestätigen?</b>\n\nAktuelle Teilnehmer: <b>{{count}}</b>.\nJeder erhält seinen Wichtel per Privatnachricht (keine gegenseitigen Paare, keine Cliquen).\nDirekt nach dem Versand werden alle Event-Daten endgültig gelöscht.",
-  "drawNeedMin3": "⚠️ Mindestens <b>3 Teilnehmer</b> sind nötig, um Paare und Cliquen zu vermeiden (aktuell: {{count}}).",
+  "groupCardFooter": "Tippe unten auf «Mitmachen», um teilzunehmen!",
+  "drawConfirmTitle": "🎲 <b>Auslosung bestätigen?</b>\n\nAktuelle Teilnehmer: <b>{{count}}</b>.\nJeder erhält seinen Wichtel per Privatnachricht.\nDirekt nach dem Versand werden alle Event-Daten endgültig gelöscht.",
+  "drawNeedMin3": "⚠️ Mindestens <b>3 Teilnehmer</b> sind für die Auslosung nötig (aktuell: {{count}}).",
   "drawAlreadyInProgress": "⏳ Auslosung läuft bereits...",
   "cancelConfirmText": "🗑️ Möchtest du dieses Wichteln wirklich absagen und endgültig löschen?",
   "eventCancelledText": "🗑️ Event <b>{{title}}</b> wurde abgesagt und alle Daten wurden gelöscht.",
@@ -70,5 +70,7 @@
   "drawSuccessSummary": "✅ <b>Auslosung für «{{title}}» abgeschlossen!</b>\n\n📩 Nachrichten zugestellt: <b>{{delivered}}/{{total}}</b>\n🧹 Alle Event-Daten wurden aus dem Speicher gelöscht.{{failedWarning}}",
   "drawFailedWarning": "\n\n⚠️ <b>Warnung:</b> Keine Privatnachricht möglich an: {{failedNames}} (Bot vermutlich blockiert).",
   "panelUpdatedToast": "Liste aktualisiert!",
-  "cardUpdatedToast": "Karte aktualisiert!"
+  "cardUpdatedToast": "Karte aktualisiert!",
+  "joinedToast": "🎉 Du bist dabei!",
+  "alreadyJoinedToast": "✅ Du bist schon angemeldet!"
 }

@@ -66,30 +66,18 @@ export function organizerPanelKeyboard(event: SantaEvent): InlineKeyboardMarkup 
   return {
     inline_keyboard: [
       [{ text: s.btnShareInGroup, switch_inline_query: event.id }],
-      [
-        { text: s.btnInviteLink, callback_data: `show_link:${event.id}` },
-        { text: s.btnRefresh, callback_data: `refresh_panel:${event.id}` },
-      ],
+      [{ text: s.btnInviteLink, callback_data: `show_link:${event.id}` }],
       [{ text: s.btnStartDraw, callback_data: `confirm_draw:${event.id}` }],
       [{ text: s.btnCancelEvent, callback_data: `confirm_cancel:${event.id}` }],
     ],
   };
 }
 
-export function groupCardKeyboard(
-  event: SantaEvent,
-  botUsername: string
-): InlineKeyboardMarkup {
+export function groupCardKeyboard(event: SantaEvent): InlineKeyboardMarkup {
   const s = t(event.language);
   return {
     inline_keyboard: [
-      [
-        {
-          text: s.btnJoin,
-          url: `https://t.me/${botUsername}?start=join_${event.id}`,
-        },
-      ],
-      [{ text: s.btnRefreshCard, callback_data: `refresh_card:${event.id}` }],
+      [{ text: s.btnJoin, callback_data: `join:${event.id}` }],
     ],
   };
 }

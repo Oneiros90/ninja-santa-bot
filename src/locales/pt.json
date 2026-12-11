@@ -1,6 +1,6 @@
 {
-  "welcomeText": "🎅 <b>Bem-vindo ao Ninja Santa Bot!</b>\n\nOrganize um Amigo Secreto com amigos diretamente no Telegram, sem sites externos:\n1️⃣ Crie o evento (orçamento, limite de participantes e notas)\n2️⃣ Compartilhe o cartão no grupo (como uma enquete!)\n3️⃣ Seus amigos tocam em <b>Participar</b>\n4️⃣ Faça o sorteio: cada pessoa recebe seu par no privado\n\n🛡️ <b>Zero panelinhas garantido:</b> o sorteio cria um único ciclo fechado (sem pares mútuos A↔B, sem subgrupos de 3+).\n🧹 <b>Privacidade total:</b> logo após o sorteio, todos os dados do evento são apagados automaticamente.",
-  "helpText": "ℹ️ <b>Comandos disponíveis</b>\n\n• /new — Criar um novo Amigo Secreto\n• /events — Gerenciar seus eventos abertos\n• /language — Alterar o idioma do bot\n• /cancel — Cancelar configuração atual\n• /help — Mostrar esta mensagem\n\n💡 <i>Nota: cada participante deve tocar em «Participar» e pressionar Iniciar no chat privado com o bot para receber o resultado.</i>",
+  "welcomeText": "🎅 <b>Bem-vindo ao Ninja Santa Bot!</b>\n\nOrganize um Amigo Secreto com amigos diretamente no Telegram:\n1️⃣ Crie o evento (orçamento, limite de participantes e notas)\n2️⃣ Compartilhe o cartão no grupo\n3️⃣ Seus amigos tocam em <b>Participar</b>\n4️⃣ Faça o sorteio: cada pessoa recebe seu par no privado\n\n🧹 <b>Privacidade total:</b> logo após o sorteio, todos os dados do evento são apagados automaticamente.",
+  "helpText": "ℹ️ <b>Comandos disponíveis</b>\n\n• /new — Criar um novo Amigo Secreto\n• /events — Gerenciar seus eventos abertos\n• /language — Alterar o idioma do bot\n• /cancel — Cancelar configuração atual\n• /help — Mostrar esta mensagem\n\n💡 <i>Nota: quem nunca iniciou conversa com o bot precisará tocar em Iniciar uma vez após clicar em «Participar» para receber o resultado no privado.</i>",
   "groupStartRedirect": "🎅 Para organizar ou gerenciar um Amigo Secreto, envie uma mensagem para mim no privado!",
   "btnNewEvent": "🎄 Novo Amigo Secreto",
   "btnMyEvents": "📋 Meus eventos",
@@ -14,7 +14,7 @@
   "wizardBudgetPrompt": "💶 Qual é o orçamento sugerido para o presente?\n\nEscolha uma opção ou digite um valor:",
   "btnNoBudget": "🎁 Sem limite",
   "budgetNoLimitLabel": "Sem limite",
-  "wizardMaxPrompt": "👥 Número máximo de participantes?\n\n<i>Pelo menos 3 pessoas são necessárias para evitar pares mútuos e panelinhas.</i>\nEscolha ou digite um número:",
+  "wizardMaxPrompt": "👥 Número máximo de participantes?\n\n<i>São necessárias pelo menos 3 pessoas.</i>\nEscolha ou digite um número:",
   "btnUnlimited": "♾️ Ilimitados",
   "unlimitedLabel": "ilimitados",
   "invalidMaxError": "⚠️ Digite um número inteiro >= 3 ou toque em um dos botões.",
@@ -49,9 +49,9 @@
   "labelNoParticipants": "Nenhum participante ainda.",
   "labelJoined": "Inscritos",
   "panelFooter": "Compartilhe este evento no grupo. Quando houver pelo menos 3 participantes, toque em «Sortear nomes!».",
-  "groupCardFooter": "Toque em «Participar» abaixo e pressione Iniciar no chat privado com o bot!",
-  "drawConfirmTitle": "🎲 <b>Confirmar o sorteio?</b>\n\nParticipantes atuais: <b>{{count}}</b>.\nCada participante receberá seu par no privado (zero pares mútuos, zero panelinhas).\nLogo após o envio, todos os dados serão apagados permanentemente.",
-  "drawNeedMin3": "⚠️ São necessários pelo menos <b>3 participantes</b> para evitar pares mútuos e panelinhas (atual: {{count}}).",
+  "groupCardFooter": "Toque em «Participar» abaixo para entrar no sorteio!",
+  "drawConfirmTitle": "🎲 <b>Confirmar o sorteio?</b>\n\nParticipantes atuais: <b>{{count}}</b>.\nCada participante receberá seu par no privado.\nLogo após o envio, todos os dados serão apagados permanentemente.",
+  "drawNeedMin3": "⚠️ São necessários pelo menos <b>3 participantes</b> para sortear (atual: {{count}}).",
   "drawAlreadyInProgress": "⏳ Sorteio já em andamento...",
   "cancelConfirmText": "🗑️ Tem certeza de que deseja cancelar e apagar este Amigo Secreto?",
   "eventCancelledText": "🗑️ O evento <b>{{title}}</b> foi cancelado e todos os dados foram apagados.",
@@ -70,5 +70,7 @@
   "drawSuccessSummary": "✅ <b>Sorteio concluído para «{{title}}»!</b>\n\n📩 Mensagens enviadas: <b>{{delivered}}/{{total}}</b>\n🧹 Todos os dados do evento foram apagados.{{failedWarning}}",
   "drawFailedWarning": "\n\n⚠️ <b>Aviso:</b> não foi possível enviar DM para: {{failedNames}} (provavelmente bloquearam o bot).",
   "panelUpdatedToast": "Lista atualizada!",
-  "cardUpdatedToast": "Cartão atualizado!"
+  "cardUpdatedToast": "Cartão atualizado!",
+  "joinedToast": "🎉 Você entrou!",
+  "alreadyJoinedToast": "✅ Você já está participando!"
 }

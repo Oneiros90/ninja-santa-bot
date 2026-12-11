@@ -1,6 +1,6 @@
 {
-  "welcomeText": "🎅 <b>Welcome to Ninja Santa Bot!</b>\n\nOrganize a Secret Santa with friends directly on Telegram, with zero websites:\n1️⃣ Create an event (budget, participant limit, notes)\n2️⃣ Share the card in your group chat (just like a poll!)\n3️⃣ Friends tap <b>Join</b> to enter\n4️⃣ Run the draw: everyone receives their match in a private DM\n\n🛡️ <b>Zero cliques guaranteed:</b> the draw creates one single closed cycle (no A↔B mutual pairs, no 3-person mini-cliques).\n🧹 <b>Total privacy:</b> as soon as the draw finishes, all event data is wiped automatically.",
-  "helpText": "ℹ️ <b>Available commands</b>\n\n• /new — Create a new Secret Santa\n• /events — Manage your open events\n• /language — Change your bot language\n• /cancel — Cancel current setup\n• /help — Show this message\n\n💡 <i>Note: each participant must tap «Join» and press Start in a private chat with the bot so it can DM their match.</i>",
+  "welcomeText": "🎅 <b>Welcome to Ninja Santa Bot!</b>\n\nOrganize a Secret Santa with friends directly on Telegram:\n1️⃣ Create an event (budget, participant limit, notes)\n2️⃣ Share the card in your group chat\n3️⃣ Friends tap <b>Join</b> to enter\n4️⃣ Run the draw: everyone receives their match in private\n\n🧹 <b>Private by design:</b> as soon as the draw finishes, all event data is deleted automatically.",
+  "helpText": "ℹ️ <b>Available commands</b>\n\n• /new — Create a new Secret Santa\n• /events — Manage your open events\n• /language — Change your bot language\n• /cancel — Cancel current setup\n• /help — Show this message\n\n💡 <i>Note: if someone has never messaged the bot before, tapping «Join» will ask them to tap Start once so the bot can send their private match.</i>",
   "groupStartRedirect": "🎅 To organize or manage a Secret Santa, please message me in a private chat!",
   "btnNewEvent": "🎄 New Secret Santa",
   "btnMyEvents": "📋 My Events",
@@ -14,7 +14,7 @@
   "wizardBudgetPrompt": "💶 What is the gift budget?\n\nPick an option or type a custom amount:",
   "btnNoBudget": "🎁 No limit",
   "budgetNoLimitLabel": "No limit",
-  "wizardMaxPrompt": "👥 Maximum number of participants?\n\n<i>At least 3 people are required to avoid mutual pairs and cliques.</i>\nPick an option or type a number:",
+  "wizardMaxPrompt": "👥 Maximum number of participants?\n\n<i>At least 3 people are required.</i>\nPick an option or type a number:",
   "btnUnlimited": "♾️ Unlimited",
   "unlimitedLabel": "Unlimited",
   "invalidMaxError": "⚠️ Please enter a whole number >= 3, or tap one of the buttons.",
@@ -49,9 +49,9 @@
   "labelNoParticipants": "No participants joined yet.",
   "labelJoined": "Joined",
   "panelFooter": "Share this event in your Telegram group. Once at least 3 people have joined, tap «Draw names!».",
-  "groupCardFooter": "Tap «Join» below and press Start in the private chat with the bot to enter the draw!",
-  "drawConfirmTitle": "🎲 <b>Confirm the draw?</b>\n\nCurrent participants: <b>{{count}}</b>.\nEvery participant will receive their match via private DM (zero mutual pairs, zero cliques).\nRight after sending, all event data will be permanently deleted.",
-  "drawNeedMin3": "⚠️ At least <b>3 participants</b> are needed to guarantee no mutual pairs or cliques (currently: {{count}}).",
+  "groupCardFooter": "Tap «Join» below to enter the draw!",
+  "drawConfirmTitle": "🎲 <b>Confirm the draw?</b>\n\nCurrent participants: <b>{{count}}</b>.\nEvery participant will receive their match via private message.\nRight after sending, all event data will be permanently deleted.",
+  "drawNeedMin3": "⚠️ At least <b>3 participants</b> are needed to run the draw (currently: {{count}}).",
   "drawAlreadyInProgress": "⏳ Draw already in progress...",
   "cancelConfirmText": "🗑️ Are you sure you want to cancel and permanently delete this Secret Santa?",
   "eventCancelledText": "🗑️ Event <b>{{title}}</b> was cancelled and all data has been wiped.",
@@ -70,5 +70,7 @@
   "drawSuccessSummary": "✅ <b>Draw completed for «{{title}}»!</b>\n\n📩 DMs delivered: <b>{{delivered}}/{{total}}</b>\n🧹 All event data has been wiped from storage.{{failedWarning}}",
   "drawFailedWarning": "\n\n⚠️ <b>Warning:</b> could not DM: {{failedNames}} (they likely blocked the bot).",
   "panelUpdatedToast": "List refreshed!",
-  "cardUpdatedToast": "Card refreshed!"
+  "cardUpdatedToast": "Card refreshed!",
+  "joinedToast": "🎉 You're in!",
+  "alreadyJoinedToast": "✅ You're already in!"
 }

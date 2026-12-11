@@ -1,6 +1,10 @@
 import { t } from "../i18n.js";
-import { getEvent, getOrganizerEventIds, saveEvent } from "../storage.js";
-import { answerInlineQuery, getBotUsername } from "../telegram.js";
+import {
+  addInlineMessageId,
+  getEvent,
+  getOrganizerEventIds,
+} from "../storage.js";
+import { answerInlineQuery } from "../telegram.js";
 import type {
   Env,
   SantaEvent,
@@ -44,7 +48,6 @@ export async function handleInlineQuery(
     return;
   }
 
-  const botUsername = await getBotUsername(env);
   const results = candidates.slice(0, 10).map((ev) => {
     const s = t(ev.language);
     return {
@@ -57,7 +60,7 @@ export async function handleInlineQuery(
         parse_mode: "HTML" as const,
         disable_web_page_preview: true,
       },
-      reply_markup: groupCardKeyboard(ev, botUsername),
+      reply_markup: groupCardKeyboard(ev),
     };
   });
 
@@ -73,8 +76,5 @@ export async function handleChosenInlineResult(
   const event = await getEvent(env.SANTA_KV, chosen.result_id);
   if (!event || event.status !== "open") return;
 
-  if (!event.inlineMessageIds.includes(chosen.inline_message_id)) {
-    event.inlineMessageIds.push(chosen.inline_message_id);
-    await saveEvent(env.SANTA_KV, event);
-  }
+  await addInlineMessageId(env.SANTA_KV, event.id, chosen.inline_message_id);
 }

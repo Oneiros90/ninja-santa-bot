@@ -1,6 +1,6 @@
 import { t } from "../i18n.js";
 import { getEvent, getOrganizerEventIds, getUserLanguage } from "../storage.js";
-import { editMessageText, getBotUsername, sendMessage } from "../telegram.js";
+import { editMessageText, sendMessage } from "../telegram.js";
 import type {
   Env,
   InlineKeyboardMarkup,
@@ -80,9 +80,8 @@ export async function syncAllEventViews(
   }
 
   if (event.inlineMessageIds.length > 0) {
-    const botUsername = await getBotUsername(env);
     const cardText = s.groupCardOpen(event);
-    const cardMarkup = groupCardKeyboard(event, botUsername);
+    const cardMarkup = groupCardKeyboard(event);
     await Promise.all(
       event.inlineMessageIds.map((inlineMessageId) =>
         editMessageText(

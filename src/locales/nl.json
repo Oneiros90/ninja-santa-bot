@@ -1,6 +1,6 @@
 {
-  "welcomeText": "🎅 <b>Welkom bij Ninja Santa Bot!</b>\n\nOrganiseer een Secret Santa (lootjes trekken) met vrienden direct op Telegram:\n1️⃣ Maak een evenement (budget, deelnemerslimiet, notities)\n2️⃣ Deel de kaart in je groepschat (net als een poll!)\n3️⃣ Vrienden tikken op <b>Deelnemen</b>\n4️⃣ Start de trekking: iedereen krijgt zijn lootje privé\n\n🛡️ <b>Geen kliekjes gegarandeerd:</b> de trekking vormt één gesloten cyclus (geen wederzijdse paren A↔B, geen groepjes van 3+).\n🧹 <b>Volledige privacy:</b> direct na de trekking worden alle gegevens automatisch gewist.",
-  "helpText": "ℹ️ <b>Beschikbare commando's</b>\n\n• /new — Nieuw lootjes-evenement maken\n• /events — Open evenementen beheren\n• /language — Taal wijzigen\n• /cancel — Instellen annuleren\n• /help — Dit bericht tonen\n\n💡 <i>Let op: elke deelnemer moet op «Deelnemen» tikken en Start drukken in de privéchat met de bot.</i>",
+  "welcomeText": "🎅 <b>Welkom bij Ninja Santa Bot!</b>\n\nOrganiseer een Secret Santa met vrienden direct op Telegram:\n1️⃣ Maak een evenement (budget, deelnemerslimiet, notities)\n2️⃣ Deel de kaart in je groepschat\n3️⃣ Vrienden tikken op <b>Deelnemen</b>\n4️⃣ Start de trekking: iedereen krijgt zijn lootje privé\n\n🧹 <b>Volledige privacy:</b> direct na de trekking worden alle gegevens automatisch gewist.",
+  "helpText": "ℹ️ <b>Beschikbare commando's</b>\n\n• /new — Nieuw evenement maken\n• /events — Open evenementen beheren\n• /language — Taal wijzigen\n• /cancel — Instellen annuleren\n• /help — Dit bericht tonen\n\n💡 <i>Let op: als iemand nog nooit met de bot heeft gechat, wordt bij het tikken op «Deelnemen» één keer gevraagd om op Start te drukken.</i>",
   "groupStartRedirect": "🎅 Stuur me een privébericht om een Secret Santa te organiseren!",
   "btnNewEvent": "🎄 Nieuwe Secret Santa",
   "btnMyEvents": "📋 Mijn evenementen",
@@ -14,7 +14,7 @@
   "wizardBudgetPrompt": "💶 Wat is het budget per cadeau?\n\nKies een optie of typ een bedrag:",
   "btnNoBudget": "🎁 Geen limiet",
   "budgetNoLimitLabel": "Geen limiet",
-  "wizardMaxPrompt": "👥 Maximaal aantal deelnemers?\n\n<i>Minimaal 3 personen nodig om paren en kliekjes te voorkomen.</i>\nKies een optie of typ een getal:",
+  "wizardMaxPrompt": "👥 Maximaal aantal deelnemers?\n\n<i>Minimaal 3 personen zijn nodig.</i>\nKies een optie of typ een getal:",
   "btnUnlimited": "♾️ Onbeperkt",
   "unlimitedLabel": "onbeperkt",
   "invalidMaxError": "⚠️ Vul een geheel getal >= 3 in, of tik op een knop.",
@@ -49,9 +49,9 @@
   "labelNoParticipants": "Nog geen deelnemers aangemeld.",
   "labelJoined": "Aangemeld",
   "panelFooter": "Deel dit evenement in je Telegram-groep. Zodra er minimaal 3 deelnemers zijn, tik op «Lootjes trekken!».",
-  "groupCardFooter": "Tik hieronder op «Deelnemen» en druk op Start in de privéchat met de bot!",
-  "drawConfirmTitle": "🎲 <b>Trekking bevestigen?</b>\n\nHuidige deelnemers: <b>{{count}}</b>.\nElke deelnemer krijgt zijn lootje privé (geen wederzijdse paren, geen kliekjes).\nDirect daarna worden alle gegevens definitief gewist.",
-  "drawNeedMin3": "⚠️ Minimaal <b>3 deelnemers</b> nodig om paren en kliekjes te voorkomen (nu: {{count}}).",
+  "groupCardFooter": "Tik hieronder op «Deelnemen» om mee te doen!",
+  "drawConfirmTitle": "🎲 <b>Trekking bevestigen?</b>\n\nHuidige deelnemers: <b>{{count}}</b>.\nElke deelnemer krijgt zijn lootje privé.\nDirect daarna worden alle gegevens definitief gewist.",
+  "drawNeedMin3": "⚠️ Minimaal <b>3 deelnemers</b> nodig om te trekken (nu: {{count}}).",
   "drawAlreadyInProgress": "⏳ Trekking is al bezig...",
   "cancelConfirmText": "🗑️ Weet je zeker dat je dit evenement wilt annuleren en verwijderen?",
   "eventCancelledText": "🗑️ Evenement <b>{{title}}</b> is geannuleerd en alle gegevens zijn gewist.",
@@ -70,5 +70,7 @@
   "drawSuccessSummary": "✅ <b>Trekking voltooid voor «{{title}}»!</b>\n\n📩 Privéberichten verstuurd: <b>{{delivered}}/{{total}}</b>\n🧹 Alle evenementgegevens zijn gewist.{{failedWarning}}",
   "drawFailedWarning": "\n\n⚠️ <b>Waarschuwing:</b> kon geen DM sturen naar: {{failedNames}} (bot waarschijnlijk geblokkeerd).",
   "panelUpdatedToast": "Lijst vernieuwd!",
-  "cardUpdatedToast": "Kaart vernieuwd!"
+  "cardUpdatedToast": "Kaart vernieuwd!",
+  "joinedToast": "🎉 Je doet mee!",
+  "alreadyJoinedToast": "✅ Je doet al mee!"
 }

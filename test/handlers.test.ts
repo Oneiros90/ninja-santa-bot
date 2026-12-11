@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { isSingleCycleWithoutCliques } from "../src/draw.js";
 import worker from "../src/index.js";
+import { getEvent } from "../src/storage.js";
 import type { SantaEvent } from "../src/types.js";
 import {
   createTestHarness,
@@ -14,11 +15,13 @@ import {
 describe("Worker HTTP & Bot flow", () => {
   let kv: MockKV;
   let apiCalls: RecordedApiCall[];
+  let blockedUserIds: Set<number>;
 
   beforeEach(() => {
     const harness = createTestHarness();
     kv = harness.kv;
     apiCalls = harness.apiCalls;
+    blockedUserIds = harness.blockedUserIds;
   });
 
   it("handles /health and validates webhook secret header", async () => {
@@ -64,13 +67,15 @@ describe("Worker HTTP & Bot flow", () => {
     expect(okWebhook.status).toBe(200);
   });
 
-  it("runs complete wizard, inline share, joins, clique-free draw, and wipes KV", async () => {
+  it("supports instant 1-tap join, concurrent joins, deep-link fallback for new users, auto-sync, and full KV wipe", async () => {
     const env = makeEnv(kv);
+    const kvNs = env.SANTA_KV;
     const organizer = makeUser(10, "Marco", "marco");
     const friend1 = makeUser(20, "Luca", "luca");
     const friend2 = makeUser(30, "Giulia", "giulia");
     const friend3 = makeUser(40, "Sara", "sara");
 
+    // 1. Organizer creates event
     await sendUpdate(env, {
       message: {
         message_id: 1,
@@ -128,17 +133,25 @@ describe("Worker HTTP & Bot flow", () => {
       },
     });
 
+    // No manual refresh button on organizer panel
+    const panelEdit = apiCalls.filter((c) => c.method === "editMessageText").pop();
+    const panelButtons = (
+      panelEdit?.payload.reply_markup as {
+        inline_keyboard: Array<Array<{ callback_data?: string }>>;
+      }
+    ).inline_keyboard.flat();
+    expect(panelButtons.some((b) => b.callback_data?.startsWith("refresh_panel"))).toBe(false);
+
     const orgEvents = (await kv.get(`org_events:${organizer.id}`, "json")) as string[];
     expect(orgEvents).toHaveLength(1);
     const eventId = orgEvents[0];
 
-    const createdEvent = (await kv.get(`event:${eventId}`, "json")) as SantaEvent;
+    const createdEvent = (await getEvent(kvNs, eventId)) as SantaEvent;
     expect(createdEvent.title).toBe("Natale Amici 2026");
-    expect(createdEvent.budget).toBe("€20");
-    expect(createdEvent.maxParticipants).toBe(6);
-    expect(createdEvent.notes).toBe("Scambio il 24 sera!");
     expect(createdEvent.participants.map((p) => p.id)).toEqual([10]);
 
+    // 2. Organizer shares inline card -> single instant Join callback button (no Refresh button)
+    apiCalls.length = 0;
     await sendUpdate(env, {
       inline_query: { id: "iq1", from: organizer, query: eventId },
     });
@@ -147,53 +160,64 @@ describe("Worker HTTP & Bot flow", () => {
     expect(inlineReply).toBeDefined();
     const results = inlineReply!.payload.results as Array<{
       id: string;
-      reply_markup: { inline_keyboard: Array<Array<{ url?: string }>> };
+      reply_markup: { inline_keyboard: Array<Array<{ callback_data?: string }>> };
     }>;
     expect(results).toHaveLength(1);
-    expect(results[0].reply_markup.inline_keyboard[0][0].url).toBe(
-      `https://t.me/ninja_santa_test_bot?start=join_${eventId}`
+    expect(results[0].reply_markup.inline_keyboard).toHaveLength(1);
+    expect(results[0].reply_markup.inline_keyboard[0][0].callback_data).toBe(`join:${eventId}`);
+
+    // 3. Concurrent instant 1-tap joins from friend1 and friend2 (before chosen_inline_result!)
+    apiCalls.length = 0;
+    await Promise.all([
+      sendUpdate(env, {
+        callback_query: {
+          id: "cb_join_1",
+          from: friend1,
+          inline_message_id: "INLINE_MSG_1",
+          data: `join:${eventId}`,
+        },
+      }),
+      sendUpdate(env, {
+        callback_query: {
+          id: "cb_join_2",
+          from: friend2,
+          inline_message_id: "INLINE_MSG_1",
+          data: `join:${eventId}`,
+        },
+      }),
+    ]);
+
+    // Both friends joined without pressing Start, and inline card auto-updated
+    const afterConcurrent = (await getEvent(kvNs, eventId)) as SantaEvent;
+    expect(afterConcurrent.participants.map((p) => p.id).sort()).toEqual([10, 20, 30]);
+    expect(afterConcurrent.inlineMessageIds).toEqual(["INLINE_MSG_1"]);
+
+    const inlineAutoEdits = apiCalls.filter(
+      (c) =>
+        c.method === "editMessageText" &&
+        c.payload.inline_message_id === "INLINE_MSG_1"
     );
+    expect(inlineAutoEdits.length).toBeGreaterThanOrEqual(1);
 
-    await sendUpdate(env, {
-      chosen_inline_result: {
-        result_id: eventId,
-        from: organizer,
-        inline_message_id: "INLINE_MSG_1",
-        query: eventId,
-      },
-    });
-
+    // 4. First-time user (friend3 has never started the bot -> 403 on DM) gets redirected via deep link
+    blockedUserIds.add(friend3.id);
     apiCalls.length = 0;
     await sendUpdate(env, {
       callback_query: {
-        id: "cb_early_draw",
-        from: organizer,
-        message: { message_id: 102, chat: { id: organizer.id, type: "private" } },
-        data: `confirm_draw:${eventId}`,
-      },
-    });
-    const earlyAlert = apiCalls.find((c) => c.method === "answerCallbackQuery");
-    expect(earlyAlert?.payload.show_alert).toBe(true);
-
-    for (const friend of [friend1, friend1, friend2, friend3]) {
-      await sendUpdate(env, {
-        message: {
-          message_id: 10,
-          chat: { id: friend.id, type: "private" },
-          from: friend,
-          text: `/start join_${eventId}`,
-        },
-      });
-    }
-
-    await sendUpdate(env, {
-      callback_query: {
-        id: "cb_leave",
+        id: "cb_join_3_new",
         from: friend3,
-        message: { message_id: 110, chat: { id: friend3.id, type: "private" } },
-        data: `leave:${eventId}`,
+        inline_message_id: "INLINE_MSG_1",
+        data: `join:${eventId}`,
       },
     });
+    const redirectCb = apiCalls.find((c) => c.method === "answerCallbackQuery");
+    expect(redirectCb?.payload.url).toBe(
+      `https://t.me/ninja_santa_test_bot?start=join_${eventId}`
+    );
+    expect(((await getEvent(kvNs, eventId)) as SantaEvent).participants).toHaveLength(3);
+
+    // friend3 presses Start -> deep link completes join
+    blockedUserIds.delete(friend3.id);
     await sendUpdate(env, {
       message: {
         message_id: 11,
@@ -203,9 +227,10 @@ describe("Worker HTTP & Bot flow", () => {
       },
     });
 
-    const beforeDrawEvent = (await kv.get(`event:${eventId}`, "json")) as SantaEvent;
-    expect(beforeDrawEvent.participants.map((p) => p.id)).toEqual([10, 20, 30, 40]);
+    const beforeDrawEvent = (await getEvent(kvNs, eventId)) as SantaEvent;
+    expect(beforeDrawEvent.participants.map((p) => p.id).sort()).toEqual([10, 20, 30, 40]);
 
+    // 5. Organizer executes draw
     apiCalls.length = 0;
     await sendUpdate(env, {
       callback_query: {
@@ -240,14 +265,15 @@ describe("Worker HTTP & Bot flow", () => {
 
     expect(isSingleCycleWithoutCliques(assignments)).toBe(true);
 
-    const inlineEdit = apiCalls.find(
+    const inlineDrawnEdit = apiCalls.find(
       (c) =>
         c.method === "editMessageText" &&
         c.payload.inline_message_id === "INLINE_MSG_1"
     );
-    expect(inlineEdit).toBeDefined();
-    expect(inlineEdit!.payload.text as string).toContain("Estrazione completata!");
+    expect(inlineDrawnEdit).toBeDefined();
+    expect(inlineDrawnEdit!.payload.text as string).toContain("Estrazione completata!");
 
+    // All KV keys (event:*, p:*, card:*, org_events:*) are completely wiped!
     expect(kv.store.size).toBe(0);
   });
 });

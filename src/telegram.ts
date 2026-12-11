@@ -107,12 +107,14 @@ export async function answerCallbackQuery(
   token: string,
   callbackQueryId: string,
   text?: string,
-  showAlert = false
+  showAlert = false,
+  url?: string
 ): Promise<TelegramApiResponse<boolean>> {
   return callTelegramApi<boolean>(token, "answerCallbackQuery", {
     callback_query_id: callbackQueryId,
     ...(text ? { text } : {}),
     ...(showAlert ? { show_alert: true } : {}),
+    ...(url ? { url } : {}),
   });
 }
 

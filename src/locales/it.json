@@ -1,6 +1,6 @@
 {
-  "welcomeText": "🎅 <b>Benvenuto su Ninja Santa Bot!</b>\n\nOrganizza un Secret Santa tra amici direttamente su Telegram, senza siti esterni:\n1️⃣ Crea l'evento impostando budget, limite partecipanti e note\n2️⃣ Condividi la scheda nel gruppo (come un sondaggio!)\n3️⃣ Gli amici cliccano <b>Partecipa</b> per iscriversi\n4️⃣ Avvii l'estrazione: ognuno riceve il proprio abbinamento in privato\n\n🛡️ <b>Zero cricche garantito:</b> l'algoritmo crea un unico ciclo chiuso (nessuna coppia reciproca A↔B, nessuna mini-cricca a 3 o più).\n🧹 <b>Privacy totale:</b> appena completata l'estrazione, tutti i dati vengono cancellati automaticamente.",
-  "helpText": "ℹ️ <b>Comandi disponibili</b>\n\n• /new — Crea un nuovo Secret Santa\n• /events — Gestisci i tuoi eventi aperti\n• /language — Cambia la lingua del bot\n• /cancel — Annulla la creazione in corso\n• /help — Mostra questo messaggio\n\n💡 <i>Ricorda: per poter ricevere il messaggio privato con il nome estratto, ogni partecipante deve cliccare su «Partecipa» e premere Avvia nella chat con il bot.</i>",
+  "welcomeText": "🎅 <b>Benvenuto su Ninja Santa Bot!</b>\n\nOrganizza un Secret Santa tra amici direttamente su Telegram:\n1️⃣ Crea l'evento impostando budget, limite partecipanti e note\n2️⃣ Condividi la scheda nel gruppo\n3️⃣ Gli amici premono <b>Partecipa</b> per iscriversi\n4️⃣ Avvii l'estrazione: ognuno riceve il proprio abbinamento in privato\n\n🧹 <b>Privacy totale:</b> appena completata l'estrazione, tutti i dati vengono cancellati automaticamente.",
+  "helpText": "ℹ️ <b>Comandi disponibili</b>\n\n• /new — Crea un nuovo Secret Santa\n• /events — Gestisci i tuoi eventi aperti\n• /language — Cambia la lingua del bot\n• /cancel — Annulla la creazione in corso\n• /help — Mostra questo messaggio\n\n💡 <i>Nota: chi non ha mai scritto al bot prima dovrà premere Avvia una sola volta dopo aver cliccato «Partecipa», così il bot potrà inviargli il risultato in privato.</i>",
   "groupStartRedirect": "🎅 Per organizzare un Secret Santa o gestire il tuo evento, scrivimi in chat privata!",
   "btnNewEvent": "🎄 Nuovo Secret Santa",
   "btnMyEvents": "📋 I miei eventi",
@@ -14,7 +14,7 @@
   "wizardBudgetPrompt": "💶 Qual è il budget consigliato per il regalo?\n\nScegli un'opzione o scrivi un importo personalizzato:",
   "btnNoBudget": "🎁 Nessun limite",
   "budgetNoLimitLabel": "Nessun limite",
-  "wizardMaxPrompt": "👥 Quanti partecipanti al massimo possono unirsi?\n\n<i>Servono almeno 3 persone per evitare coppie reciproche o cricche.</i>\nScegli o scrivi un numero:",
+  "wizardMaxPrompt": "👥 Quanti partecipanti al massimo possono unirsi?\n\n<i>Servono almeno 3 persone.</i>\nScegli o scrivi un numero:",
   "btnUnlimited": "♾️ Illimitati",
   "unlimitedLabel": "Illimitati",
   "invalidMaxError": "⚠️ Inserisci un numero intero valido maggiore o uguale a 3, oppure scegli un pulsante.",
@@ -49,9 +49,9 @@
   "labelNoParticipants": "Nessun partecipante ancora iscritto.",
   "labelJoined": "Iscritti",
   "panelFooter": "Condividi questo evento nel tuo gruppo Telegram. Quando siete almeno in 3, premi «Avvia estrazione!».",
-  "groupCardFooter": "Premi «Partecipa» qui sotto e poi Avvia nella chat privata con il bot per entrare nel sorteggio!",
-  "drawConfirmTitle": "🎲 <b>Confermi l'estrazione?</b>\n\nPartecipanti attuali: <b>{{count}}</b>.\nOgni partecipante riceverà il proprio abbinamento in privato (zero coppie reciproche e zero cricche).\nSubito dopo l'invio, tutti i dati dell'evento verranno eliminati.",
-  "drawNeedMin3": "⚠️ Servono almeno <b>3 partecipanti</b> per garantire assenza di coppie reciproche e cricche (attualmente: {{count}}).",
+  "groupCardFooter": "Premi «Partecipa» qui sotto per entrare nel sorteggio!",
+  "drawConfirmTitle": "🎲 <b>Confermi l'estrazione?</b>\n\nPartecipanti attuali: <b>{{count}}</b>.\nOgni partecipante riceverà il proprio abbinamento in privato.\nSubito dopo l'invio, tutti i dati dell'evento verranno eliminati.",
+  "drawNeedMin3": "⚠️ Servono almeno <b>3 partecipanti</b> per avviare l'estrazione (attualmente: {{count}}).",
   "drawAlreadyInProgress": "⏳ Estrazione già in corso...",
   "cancelConfirmText": "🗑️ Sei sicuro di voler annullare e cancellare definitivamente questo Secret Santa?",
   "eventCancelledText": "🗑️ L'evento <b>{{title}}</b> è stato annullato e tutti i dati sono stati eliminati.",
@@ -70,5 +70,7 @@
   "drawSuccessSummary": "✅ <b>Estrazione completata per «{{title}}»!</b>\n\n📩 Messaggi inviati: <b>{{delivered}}/{{total}}</b>\n🧹 Tutti i dati dell'evento sono stati cancellati dalla memoria.{{failedWarning}}",
   "drawFailedWarning": "\n\n⚠️ <b>Attenzione:</b> non è stato possibile contattare in privato: {{failedNames}} (probabilmente hanno bloccato il bot).",
   "panelUpdatedToast": "Lista aggiornata!",
-  "cardUpdatedToast": "Scheda aggiornata!"
+  "cardUpdatedToast": "Scheda aggiornata!",
+  "joinedToast": "🎉 Sei dentro!",
+  "alreadyJoinedToast": "✅ Sei già iscritto!"
 }

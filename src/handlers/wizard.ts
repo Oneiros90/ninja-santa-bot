@@ -1,6 +1,7 @@
 import { DEFAULT_LANGUAGE, isSupportedLanguage, t } from "../i18n.js";
 import {
   addOrganizerEvent,
+  addParticipant,
   deleteSession,
   generateEventId,
   getSession,
@@ -153,6 +154,7 @@ async function finalizeWizard(
   const language: Language = session.draft.language ?? session.uiLanguage;
   const s = t(language);
 
+  const organizerParticipant = organizerJoins ? toParticipant(user) : null;
   const event: SantaEvent = {
     id: generateEventId(),
     title: session.draft.title || "Secret Santa",
@@ -163,7 +165,7 @@ async function finalizeWizard(
     budget: session.draft.budget || s.budgetNoLimitLabel,
     maxParticipants: session.draft.maxParticipants ?? null,
     notes: session.draft.notes ?? null,
-    participants: organizerJoins ? [toParticipant(user)] : [],
+    participants: organizerParticipant ? [organizerParticipant] : [],
     inlineMessageIds: [],
     status: "open",
     createdAt: Date.now(),
@@ -185,6 +187,9 @@ async function finalizeWizard(
   }
 
   await saveEvent(env.SANTA_KV, event);
+  if (organizerParticipant) {
+    await addParticipant(env.SANTA_KV, event.id, organizerParticipant);
+  }
   await addOrganizerEvent(env.SANTA_KV, user.id, event.id);
 }
 

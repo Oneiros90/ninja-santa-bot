@@ -1,9 +1,12 @@
 import { generateAssignments } from "../draw.js";
 import { formatParticipantName, t } from "../i18n.js";
 import {
+  addInlineMessageId,
+  addParticipant,
   deleteEvent,
   getEvent,
   getUserLanguage,
+  removeParticipant,
   saveEvent,
 } from "../storage.js";
 import {
@@ -29,6 +32,16 @@ import {
 } from "./keyboards.js";
 import { renderMessage, syncAllEventViews } from "./views.js";
 
+function stripHtml(text: string): string {
+  return text.replace(/<[^>]+>/g, "");
+}
+
+function leaveKeyboard(eventId: string, label: string): InlineKeyboardMarkup {
+  return {
+    inline_keyboard: [[{ text: label, callback_data: `leave:${eventId}` }]],
+  };
+}
+
 export async function handleJoinDeepLink(
   env: Env,
   user: TelegramUser,
@@ -49,29 +62,98 @@ export async function handleJoinDeepLink(
   }
 
   const s = t(event.language);
-  const leaveMarkup: InlineKeyboardMarkup = {
-    inline_keyboard: [[{ text: s.btnLeave, callback_data: `leave:${event.id}` }]],
-  };
+  const leaveMarkup = leaveKeyboard(event.id, s.btnLeave);
 
   if (event.participants.some((p) => p.id === user.id)) {
-    await sendMessage(env.TELEGRAM_BOT_TOKEN, chatId, s.alreadyJoined(event.title), leaveMarkup);
+    await sendMessage(
+      env.TELEGRAM_BOT_TOKEN,
+      chatId,
+      s.alreadyJoined(event.title),
+      leaveMarkup
+    );
     return;
   }
 
   if (event.maxParticipants !== null && event.participants.length >= event.maxParticipants) {
-    await sendMessage(env.TELEGRAM_BOT_TOKEN, chatId, s.eventFull(event.title, event.maxParticipants));
+    await sendMessage(
+      env.TELEGRAM_BOT_TOKEN,
+      chatId,
+      s.eventFull(event.title, event.maxParticipants)
+    );
     return;
   }
 
-  event.participants.push(toParticipant(user));
-  await saveEvent(env.SANTA_KV, event);
+  const participant = await addParticipant(env.SANTA_KV, event.id, toParticipant(user));
+  const updated =
+    (await getEvent(env.SANTA_KV, event.id, { ensureParticipant: participant })) ?? event;
+
   await sendMessage(
     env.TELEGRAM_BOT_TOKEN,
     chatId,
-    s.joinedSuccess(event.title, event.participants.length),
+    s.joinedSuccess(updated.title, updated.participants.length),
     leaveMarkup
   );
-  await syncAllEventViews(env, event);
+  await syncAllEventViews(env, updated);
+}
+
+async function handleJoinCallback(
+  env: Env,
+  cb: TelegramCallbackQuery,
+  event: SantaEvent
+): Promise<void> {
+  const user = cb.from;
+  const s = t(event.language);
+
+  if (cb.inline_message_id) {
+    await addInlineMessageId(env.SANTA_KV, event.id, cb.inline_message_id);
+  }
+
+  if (event.status !== "open") {
+    await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, cb.id, s.eventClosedOrMissing, true);
+    return;
+  }
+
+  if (event.participants.some((p) => p.id === user.id)) {
+    await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, cb.id, s.alreadyJoinedToast);
+    return;
+  }
+
+  if (event.maxParticipants !== null && event.participants.length >= event.maxParticipants) {
+    await answerCallbackQuery(
+      env.TELEGRAM_BOT_TOKEN,
+      cb.id,
+      stripHtml(s.eventFull(event.title, event.maxParticipants)),
+      true
+    );
+    return;
+  }
+
+  const expectedCount = event.participants.length + 1;
+  const dmRes = await sendMessage(
+    env.TELEGRAM_BOT_TOKEN,
+    user.id,
+    s.joinedSuccess(event.title, expectedCount),
+    leaveKeyboard(event.id, s.btnLeave)
+  );
+
+  if (!dmRes.ok) {
+    // First-time user who has never pressed Start with the bot: redirect once via deep link
+    const botUsername = await getBotUsername(env);
+    const deepLink = `https://t.me/${botUsername}?start=join_${event.id}`;
+    await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, cb.id, undefined, false, deepLink);
+    return;
+  }
+
+  const participant = await addParticipant(env.SANTA_KV, event.id, toParticipant(user));
+  await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, cb.id, s.joinedToast);
+
+  const updated =
+    (await getEvent(env.SANTA_KV, event.id, {
+      ensureParticipant: participant,
+      ensureInlineMessageId: cb.inline_message_id,
+    })) ?? event;
+
+  await syncAllEventViews(env, updated);
 }
 
 async function executeDraw(
@@ -90,7 +172,7 @@ async function executeDraw(
     await answerCallbackQuery(
       env.TELEGRAM_BOT_TOKEN,
       cb.id,
-      s.drawNeedMin3(event.participants.length).replace(/<[^>]+>/g, ""),
+      stripHtml(s.drawNeedMin3(event.participants.length)),
       true
     );
     return;
@@ -161,19 +243,22 @@ export async function handleEventCallback(
 
   const s = t(event.language);
 
+  if (action === "join") {
+    await handleJoinCallback(env, cb, event);
+    return;
+  }
+
   if (action === "refresh_card") {
-    if (cb.inline_message_id && !event.inlineMessageIds.includes(cb.inline_message_id)) {
-      event.inlineMessageIds.push(cb.inline_message_id);
-      await saveEvent(env.SANTA_KV, event);
+    if (cb.inline_message_id) {
+      await addInlineMessageId(env.SANTA_KV, event.id, cb.inline_message_id);
     }
-    const botUsername = await getBotUsername(env);
     const target = cb.inline_message_id ? { inlineMessageId: cb.inline_message_id } : editTarget;
     if (target) {
       await editMessageText(
         env.TELEGRAM_BOT_TOKEN,
         target,
         s.groupCardOpen(event),
-        groupCardKeyboard(event, botUsername)
+        groupCardKeyboard(event)
       );
     }
     await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, cb.id, s.cardUpdatedToast);
@@ -181,18 +266,18 @@ export async function handleEventCallback(
   }
 
   if (action === "leave") {
-    const idx = event.participants.findIndex((p) => p.id === user.id);
-    if (idx === -1) {
+    if (!event.participants.some((p) => p.id === user.id)) {
       await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, cb.id, s.notInEvent, true);
       return;
     }
-    event.participants.splice(idx, 1);
-    await saveEvent(env.SANTA_KV, event);
+    await removeParticipant(env.SANTA_KV, event.id, user.id);
     await answerCallbackQuery(env.TELEGRAM_BOT_TOKEN, cb.id);
     if (editTarget) {
       await editMessageText(env.TELEGRAM_BOT_TOKEN, editTarget, s.leftSuccess(event.title));
     }
-    await syncAllEventViews(env, event);
+    const updated =
+      (await getEvent(env.SANTA_KV, event.id, { excludeParticipantId: user.id })) ?? event;
+    await syncAllEventViews(env, updated);
     return;
   }
 
@@ -233,7 +318,7 @@ export async function handleEventCallback(
       await answerCallbackQuery(
         env.TELEGRAM_BOT_TOKEN,
         cb.id,
-        s.drawNeedMin3(event.participants.length).replace(/<[^>]+>/g, ""),
+        stripHtml(s.drawNeedMin3(event.participants.length)),
         true
       );
       return;

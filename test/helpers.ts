@@ -3,22 +3,49 @@ import worker from "../src/index.js";
 import { resetCachedBotUsername } from "../src/telegram.js";
 import type { Env, TelegramUpdate, TelegramUser } from "../src/types.js";
 
+interface MockEntry {
+  value: string;
+  metadata?: unknown;
+}
+
 export class MockKV {
-  store = new Map<string, string>();
+  store = new Map<string, MockEntry>();
 
   async get(key: string, type?: string): Promise<unknown> {
-    const raw = this.store.get(key);
-    if (raw === undefined) return null;
-    if (type === "json") return JSON.parse(raw);
-    return raw;
+    const entry = this.store.get(key);
+    if (!entry) return null;
+    if (type === "json") return JSON.parse(entry.value);
+    return entry.value;
   }
 
-  async put(key: string, value: string): Promise<void> {
-    this.store.set(key, value);
+  async put(
+    key: string,
+    value: string,
+    options?: { metadata?: unknown }
+  ): Promise<void> {
+    this.store.set(key, { value, metadata: options?.metadata });
   }
 
   async delete(key: string): Promise<void> {
     this.store.delete(key);
+  }
+
+  async list<M = unknown>(options?: {
+    prefix?: string;
+    cursor?: string;
+  }): Promise<{
+    keys: Array<{ name: string; metadata?: M }>;
+    list_complete: boolean;
+    cursor?: string;
+  }> {
+    const prefix = options?.prefix ?? "";
+    const keys: Array<{ name: string; metadata?: M }> = [];
+    for (const [name, entry] of this.store.entries()) {
+      if (name.startsWith(prefix)) {
+        keys.push({ name, metadata: entry.metadata as M | undefined });
+      }
+    }
+    return { keys, list_complete: true };
   }
 }
 
